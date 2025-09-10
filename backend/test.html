@@ -1,0 +1,52 @@
+<form action="http://localhost:5000/api/upload/video" method="POST" enctype="multipart/form-data">
+  <label>
+    Title:
+    <input type="text" name="title" value="first upload" required />
+  </label>
+  <br />
+  <label>
+    User ID:
+    <input type="text" name="userId" value="3" required />
+  </label>
+  <br />
+  <label>
+    Select Video:
+    <input type="file" name="file" accept="video/*" required />
+  </label>
+  <br />
+  <button type="submit">Upload</button>
+</form>
+
+<div id="result"></div>
+
+<script>
+  const form = document.querySelector('form');
+  const resultDiv = document.getElementById('result');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        resultDiv.innerHTML = `
+          <p>Video uploaded successfully!</p>
+          <p>Title: ${data.video.title}</p>
+          <p>URL: <a href="${data.video.url}" target="_blank">${data.video.url}</a></p>
+          <video src="${data.video.url}" controls width="400"></video>
+        `;
+      } else {
+        resultDiv.textContent = `Error: ${data.error}`;
+      }
+    } catch (err) {
+      resultDiv.textContent = `Error: ${err.message}`;
+    }
+  });
+</script>
